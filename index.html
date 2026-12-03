@@ -1,0 +1,785 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vivek Aggala</title>
+<meta name="description" content="Vivek Aggala, MEng Engineering Science at Oxford. Low-latency C++, trading research, LiDAR mapping and robust computer vision.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#0b0d12">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Vivek Aggala">
+<meta property="og:description" content="MEng Engineering Science at Oxford. Low-latency C++, trading research, LiDAR mapping and robust computer vision.">
+<meta property="og:url" content="https://viv344.github.io/">
+<meta property="og:image" content="https://viv344.github.io/assets/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://api.fontshare.com/v2/css?f[]=clash-display@600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0b0d12;
+    --text: #e6e8eb;
+    --body: #9aa1ab;
+    --dim: #646b75;
+    --line: #1d2129;
+    --accent: #7cc4ff;
+    --sans: "IBM Plex Sans", system-ui, sans-serif;
+    --display: "Clash Display", system-ui, sans-serif;
+    --h1-weight: 600; --h1-ls: -0.02em; --h1-size: 56px;
+    --mono: "IBM Plex Mono", ui-monospace, monospace;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body { background: var(--bg); color: var(--body); font-family: var(--sans); font-size: 16px; line-height: 1.65; -webkit-font-smoothing: antialiased; }
+  a { color: inherit; text-decoration: none; }
+  ::selection { background: rgba(124,196,255,0.25); color: var(--text); }
+
+  .wrap { max-width: 1200px; margin: 0 auto; padding: 0 48px; display: grid; grid-template-columns: 1fr 1.15fr; gap: 64px; }
+
+  /* ---------- left column (sticky) ---------- */
+  .side { position: sticky; top: 0; height: 100vh; padding: 40px 0 48px; display: flex; flex-direction: column; }
+  /* centre the heading-to-nav block, sitting a little above the middle */
+  .side::before { content: ""; flex: 0.8 1 0; }
+  .side .grow { flex: 1.2 1 0; }
+  .side h1 { color: var(--text); font-family: var(--display); font-size: var(--h1-size); font-weight: var(--h1-weight); letter-spacing: var(--h1-ls); line-height: 1.1; }
+  .thumb svg text { font-family: var(--mono); }
+
+  .side .role { color: var(--text); font-size: 18px; font-weight: 500; margin-top: 10px; }
+  .side .tag { margin-top: 14px; max-width: 340px; }
+
+  .cube-box { margin-top: 32px; width: min(300px, 38vh); aspect-ratio: 1; flex: none; position: relative; }
+  #cube { position: fixed; inset: 0; width: 100vw; height: 100vh; display: block; pointer-events: none; z-index: 20; }
+  .cube-box { cursor: grab; touch-action: none; }
+  .cube-box:active { cursor: grabbing; }
+  .moves { width: min(300px, 38vh); font-family: var(--mono); font-size: 11.5px; color: var(--dim); min-height: 2.6em; line-height: 1.9; word-spacing: 2px; }
+  .moves .ph { color: var(--body); text-transform: uppercase; letter-spacing: .12em; font-size: 10.5px; margin-right: 8px; }
+  .moves .done { color: var(--body); }
+  .moves .now { color: var(--bg); background: var(--accent); border-radius: 3px; padding: 0 4px; }
+
+  nav { margin-top: 28px; display: flex; flex-direction: column; gap: 2px; }
+  nav a { font-size: 12px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: var(--dim); display: flex; align-items: center; gap: 14px; padding: 6px 0; width: fit-content; transition: color .2s; }
+  nav a::before { content: ""; width: 32px; height: 1px; background: var(--dim); transition: width .2s, background .2s; }
+  nav a:hover, nav a.on { color: var(--text); }
+  nav a:hover::before, nav a.on::before { width: 64px; background: var(--text); }
+
+  .socials { padding-top: 28px; display: flex; gap: 20px; align-items: center; }
+  .socials a { color: var(--dim); transition: color .2s; display: inline-flex; }
+  .socials a:hover { color: var(--text); }
+  .socials svg { width: 22px; height: 22px; }
+  .socials .cv { font-family: var(--mono); font-size: 13px; border: 1px solid var(--line); padding: 3px 10px; border-radius: 6px; }
+  .socials .cv:hover { border-color: var(--dim); }
+
+  /* ---------- right column ---------- */
+  main { padding: 88px 0 96px; }
+  section { margin-bottom: 120px; scroll-margin-top: 88px; }
+  .label { display: none; }
+  section p + p { margin-top: 16px; }
+  .hl { color: var(--text); font-weight: 500; }
+  .hl a, p a { color: var(--text); border-bottom: 1px solid var(--dim); transition: border-color .2s, color .2s; }
+  p a:hover { color: var(--accent); border-color: var(--accent); }
+
+  .now { border-left: 2px solid var(--line); padding-left: 18px; margin-top: 28px; }
+  .now .t { color: var(--text); font-weight: 500; margin-bottom: 4px; }
+
+  /* rows (experience + projects) */
+  .rows { display: flex; flex-direction: column; }
+  .row { display: grid; grid-template-columns: 130px 1fr; gap: 20px; padding: 18px 20px; margin: 0 -20px; border-radius: 8px; transition: background .2s, opacity .2s; }
+  .rows:hover .row { opacity: 0.5; }
+  .rows .row:hover { opacity: 1; background: rgba(255,255,255,0.025); }
+  .row h3 { color: var(--text); font-size: 16px; font-weight: 500; line-height: 1.4; }
+  .row h3 .arrow { display: inline-block; transition: transform .2s; margin-left: 2px; }
+  .row:hover h3 { color: var(--accent); }
+  .row:hover h3 .arrow { transform: translate(2px, -2px); }
+  .row .sub { color: var(--dim); font-size: 15px; }
+  .row p { font-size: 15px; margin-top: 8px; }
+  .row .num { font-size: 14px; color: var(--text); margin-top: 10px; }
+  .row .stack { font-size: 13.5px; color: var(--dim); margin-top: 4px; }
+  a.row { cursor: pointer; }
+  .row.plain { grid-template-columns: 1fr; }
+
+  /* project thumbnails */
+  .thumb { width: 130px; height: 82px; border: 1px solid var(--line); border-radius: 4px; overflow: hidden; background: #0f1218 center / cover no-repeat; margin-top: 4px; transition: border-color .2s; }
+  .row:hover .thumb { border-color: #2f3642; }
+  .thumb svg { width: 100%; height: 100%; display: block; }
+
+  /* awards */
+  .awards { list-style: none; }
+  .awards li { padding: 10px 0; }
+  .awards li + li { border-top: 1px solid var(--line); }
+  .archive { display: inline-block; margin-top: 28px; color: var(--text); font-weight: 500; font-size: 15px; }
+  .archive:hover { color: var(--accent); }
+
+  footer { font-size: 13.5px; color: var(--dim); max-width: 460px; }
+  footer a { color: var(--body); }
+  footer a:hover { color: var(--accent); }
+
+  @media (max-width: 1000px) {
+    .wrap { grid-template-columns: 1fr; gap: 0; padding: 0 24px; }
+    .side { position: static; height: auto; padding: 64px 0 0; }
+    .cube-box { width: 260px; }
+    nav { display: none; }
+    .socials { margin-top: 20px; }
+    main { padding-top: 56px; }
+    .label { display: block; position: sticky; top: 0; z-index: 2; background: rgba(11,13,18,0.85); backdrop-filter: blur(8px); margin: 0 -24px 16px; padding: 18px 24px; font-size: 12px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: var(--text); }
+    section { margin-bottom: 80px; }
+  }
+  @media (max-width: 560px) {
+    .row { grid-template-columns: 1fr; gap: 8px; }
+    .side h1 { font-size: 36px; }
+  }
+
+  /* v5: plain right column */
+  .plainmain { font-family: "EB Garamond", Georgia, serif; font-size: 18.5px; line-height: 1.6; }
+  .plainmain h2, .plainmain .ln .d { font-family: inherit; font-size: 1em; }
+  .plainmain p { color: #b4b9c1 !important; }
+  .plainmain { padding-bottom: 30vh; }
+  .plainmain section { margin-bottom: 26vh; }
+  .plainmain p { color: var(--muted); margin: 0 0 14px; }
+  .plainmain h2 { font-size: 15px; font-weight: 500; color: var(--text); margin: 0 0 18px; letter-spacing: 0; text-transform: none; font-family: inherit; font-size: 1.05em; }
+  .plainmain a { color: var(--text); text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 3px; transition: text-decoration-color .15s; }
+  .plainmain a:hover { text-decoration-color: currentColor; }
+  .plainmain .list { list-style: none; padding: 0; margin: 0; }
+  .plainmain .list li { margin-bottom: 40px; }
+  .plainmain .list.tight li { margin-bottom: 0; padding: 9px 0; border-top: 1px solid var(--line); }
+  .plainmain .list.tight li:last-child { border-bottom: 1px solid var(--line); }
+  .plainmain .ln { display: flex; justify-content: space-between; gap: 16px; color: var(--text); }
+  .plainmain .ln .d { color: var(--dim); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .plainmain .list p { margin: 4px 0 0; }
+  .plainmain .more { margin-top: -4px; }
+  .plainmain footer { color: var(--dim); font-size: 14px; }
+
+
+  .typed { font-size: 19px; color: var(--text); margin-top: 14px; min-height: 1.6em; }
+  .typed .caret { display: inline-block; width: 2px; height: 1.1em; background: var(--text); vertical-align: -0.2em; margin-left: 2px; animation: blink 1.05s steps(1) infinite; }
+  @keyframes blink { 50% { opacity: 0; } }
+  @media (prefers-reduced-motion: reduce) { .typed .caret { animation: none; } }
+
+  #plabels { position: fixed; inset: 0; pointer-events: none; z-index: 21; opacity: 0; transition: opacity .4s; }
+  #plabels.on { opacity: 1; }
+  #plabels span { position: absolute; left: 0; top: 0; white-space: nowrap; font-family: var(--mono); font-size: 10.5px; color: var(--dim); }
+  #plabels span.win { color: var(--accent); }
+  #plabels span.bid { color: #5ae0a8; }
+  #plabels span.ask { color: #ff7878; }
+  #plabels span.axis { color: #4a515c; transform-origin: left; }
+
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <!-- ===================== LEFT ===================== -->
+  <aside class="side">
+    <h1>Hi, I'm Vivek</h1>
+    <div class="typed" aria-label="Low-latency C++, trading research, LiDAR mapping and robust computer vision methods. Engineering Science @ Oxford."><span id="typed"></span><span class="caret"></span></div>
+
+    <div class="cube-box"><canvas id="cube" aria-label="A Rubik's cube that scrambles and solves itself. Drag to spin it."></canvas></div>
+    <div class="moves" id="moves" aria-hidden="true"></div>
+
+    <nav>
+      <a href="#about" class="on">About</a>
+      <a href="#experience">Experience</a>
+      <a href="#projects">Projects</a>
+      <a href="#awards">Awards</a>
+    </nav>
+
+    <div class="grow"></div>
+    <div class="socials">
+      <a href="https://github.com/viv344" target="_blank" rel="noopener" aria-label="GitHub"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.53-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.78 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.84 1.19 3.1 0 4.42-2.7 5.39-5.26 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5Z"/></svg></a>
+      <a href="https://www.linkedin.com/in/vivek-aggala-57a9871bb/" target="_blank" rel="noopener" aria-label="LinkedIn"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M20.45 20.45h-3.56v-5.57c0-1.33-.02-3.04-1.85-3.04-1.85 0-2.14 1.45-2.14 2.94v5.67H9.34V9h3.42v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28ZM5.34 7.43a2.06 2.06 0 1 1 0-4.13 2.06 2.06 0 0 1 0 4.13ZM7.12 20.45H3.56V9h3.56v11.45ZM22.22 0H1.77C.79 0 0 .77 0 1.73v20.54C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.73V1.73C24 .77 23.2 0 22.22 0Z"/></svg></a>
+      <a href="mailto:vivek.aggala@gmail.com" aria-label="Email"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3.5 6.5 8.5 6.5 8.5-6.5"/></svg></a>
+      <a class="cv" href="assets/CV.pdf">CV ↗</a>
+    </div>
+  </aside>
+
+  <!-- ===================== RIGHT ===================== -->
+  <main class="plainmain">
+    <section id="about">
+      <p>I'm in my final year of an MEng in Engineering Science at New College, Oxford, on track for a First.</p>
+      <p>Most of what I build is either trading infrastructure in C++ or computer vision that has to work on real footage. For my master's project I'm mapping construction sites with LiDAR at the Oxford Robotics Institute. This summer I wrote SmartNIC firmware at AMD. The summer before, I did distributed-training research at HUST in Wuhan.</p>
+      <p>Right now I'm finishing an order book for Binance and looking for graduate roles in trading, quant research and ML from 2027, in London or anywhere in the EU.</p>
+    </section>
+
+    <section id="experience">
+      <h2>Experience</h2>
+      <ul class="list">
+        <li data-shape="ori"><div class="ln"><span>Oxford Robotics Institute, master's project</span><span class="d">2026–27</span></div>
+          <p>Lifelong LiDAR mapping of two construction sites that change month to month, in the Dynamic Robot Systems group. I built the pipeline from raw LiDAR and IMU data to aligned multi-session maps, and showed why current lifelong-mapping methods break when the structure itself changes. Tracking down a 7 cm LiDAR range offset cut doubled floors from 14% to 5%.</p></li>
+        <li><div class="ln"><span>AMD, firmware engineering intern</span><span class="d">2026</span></div>
+          <p>Solarflare SmartNIC firmware in Cambridge. Brought third-party PHY firmware into the build, wrote the tooling and CI that produce production-signed bundles, and replaced direct field writes in the NIC configuration manager with gated setters.</p></li>
+        <li><div class="ln"><span>HUST, machine learning research intern</span><span class="d">2025</span></div>
+          <p>Compared coded and uncoded SGD for distributed training, measuring how stragglers and uneven hardware affect convergence and throughput.</p></li>
+      </ul>
+    </section>
+
+    <section id="projects">
+      <h2>Projects</h2>
+      <ul class="list">
+        <li data-shape="drone"><div class="ln"><a href="https://github.com/viv344/3YP-drone-project" target="_blank" rel="noopener">Finding people in floodwater from a drone</a><span class="d">2026</span></div>
+          <p>Tiled YOLOv8 detection for people too small to see in the full frame, plus thermal fusion for night. Recall went from 0.43 to 0.88.</p></li>
+        <li data-shape="roomdiff"><div class="ln"><a href="https://github.com/viv344/room-diff" target="_blank" rel="noopener">room-diff</a><span class="d">2026</span></div>
+          <p>Give it two phone videos of a room and it lists what moved, appeared or disappeared. Runs on a laptop CPU.</p></li>
+        <li data-shape="book"><div class="ln"><span>Order book from evidence</span><span class="d">in progress</span></div>
+          <p>An L2 book for the Binance depth stream, with the data structure chosen from recorded traffic: only 7% of BTCUSDT updates land near the best price.</p></li>
+        <li data-shape="solver"><div class="ln"><a href="https://github.com/viv344/Webcam-Based-RubiksCube-Solver" target="_blank" rel="noopener">Webcam Rubik's cube solver</a></div>
+          <p>Reads a real cube through a webcam with OpenCV and animates the solution in 3D.</p></li>
+        <li data-shape="chess"><div class="ln"><a href="https://github.com/viv344/aichessathon-starter" target="_blank" rel="noopener">Chess engine</a><span class="d">2022</span></div>
+          <p>Bitboard alpha-beta search in Python, compiled with numba to run on one slow CPU core.</p></li>
+        <li data-shape="bfreplay"><div class="ln"><a href="https://github.com/viv344/bfreplay" target="_blank" rel="noopener">bfreplay</a><span class="d">2026</span></div>
+          <p>A C++ engine that replays two years of Betfair horse-racing data through a strategy. Re-encoding the archive from bzip2 to zstd took a full run from 56 seconds to 1.8.</p></li>
+      </ul>
+      <p class="more">More on <a href="https://github.com/viv344?tab=repositories" target="_blank" rel="noopener">GitHub</a>.</p>
+    </section>
+
+    <section id="awards">
+      <h2>Awards</h2>
+      <ul class="list tight">
+        <li><div class="ln"><span>IMC Prosperity, 276th of 18,803</span><span class="d">2026</span></div></li>
+        <li><div class="ln"><span>Wincent DragonByte, top 25 worldwide</span><span class="d">2026</span></div></li>
+        <li><div class="ln"><span>Oxford QRT hackathon, 3rd</span><span class="d">2026</span></div></li>
+        <li><div class="ln"><span>Polkadot Easy-A hackathon, 4th</span><span class="d">2024</span></div></li>
+        <li><div class="ln"><span>British Mathematical Olympiad, round 1 distinction</span></div></li>
+        <li><div class="ln"><span>Fung Scholarship, New College</span></div></li>
+      </ul>
+    </section>
+
+    <footer>
+      The cube on the left scrambles itself and solves with CFOP, using <a href="https://github.com/slammayjammay/rubiks-cube-solver" target="_blank" rel="noopener">rubiks-cube-solver</a>. Email me at <a href="mailto:vivek.aggala@gmail.com">vivek.aggala@gmail.com</a>.
+    </footer>
+  </main>
+</div>
+
+<script>
+// active nav link
+const links = [...document.querySelectorAll('nav a')];
+const spy = new IntersectionObserver(es => es.forEach(e => {
+  if (e.isIntersecting) links.forEach(a => a.classList.toggle('on', a.getAttribute('href') === '#' + e.target.id));
+}), { rootMargin: '-30% 0px -60% 0px' });
+document.querySelectorAll('main section').forEach(s => spy.observe(s));
+// the last section is short, so mark it active once the page bottom is reached
+addEventListener('scroll', () => {
+  if (innerHeight + scrollY >= document.documentElement.scrollHeight - 4)
+    links.forEach(a => a.classList.toggle('on', a.getAttribute('href') === '#awards'));
+}, { passive: true });
+</script>
+
+<script>
+// typewriter under the name
+(() => {
+  const el = document.getElementById('typed');
+  const lines = ['Low-latency C++.', 'Trading research.', 'LiDAR mapping for robots.', 'Robust computer vision methods.', 'Engineering Science @ Oxford.'];
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) { el.textContent = lines[lines.length - 1]; return; }
+  let li = 0, ci = 0, del = false;
+  (function tick() {
+    const s = lines[li]; el.textContent = s.slice(0, ci);
+    if (!del && ci < s.length) { ci++; setTimeout(tick, 55 + Math.random() * 40); }
+    else if (!del) { del = true; setTimeout(tick, 1700); }
+    else if (ci > 0) { ci--; setTimeout(tick, 22); }
+    else { del = false; li = (li + 1) % lines.length; setTimeout(tick, 350); }
+  })();
+})();
+</script>
+<script type="importmap">{ "imports": { "three": "https://unpkg.com/three@0.160.0/build/three.module.js", "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/" } }</script>
+<script type="module">
+import * as THREE from 'three';
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+
+const canvas = document.getElementById('cube'), out = document.getElementById('moves'), box = document.querySelector('.cube-box');
+document.body.appendChild(canvas); // fixed to the window, so pieces can fly in from anywhere on the page
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+const scene = new THREE.Scene();
+scene.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), 0.04).texture;
+const camera = new THREE.PerspectiveCamera(30, 1, 0.1, 100);
+camera.position.set(0, 0, 9.3); camera.lookAt(0, 0, 0);
+scene.add(new THREE.AmbientLight(0xffffff, 0.4));
+const key = new THREE.DirectionalLight(0xffffff, 1.1); key.position.set(4, 6, 5); scene.add(key);
+const rim = new THREE.DirectionalLight(0x7cc4ff, 0.7); rim.position.set(-5, 2, -4); scene.add(rim);
+
+const holder = new THREE.Group(); scene.add(holder);
+const root = new THREE.Group(); holder.add(root);
+const S = 0.95; root.scale.setScalar(S);
+
+function roundedRect(s, r) {
+  const h = s / 2, sh = new THREE.Shape();
+  sh.moveTo(-h + r, -h); sh.lineTo(h - r, -h); sh.quadraticCurveTo(h, -h, h, -h + r);
+  sh.lineTo(h, h - r); sh.quadraticCurveTo(h, h, h - r, h); sh.lineTo(-h + r, h);
+  sh.quadraticCurveTo(-h, h, -h, h - r); sh.lineTo(-h, -h + r); sh.quadraticCurveTo(-h, -h, -h + r, -h);
+  return new THREE.ShapeGeometry(sh, 8);
+}
+// shadow
+{
+  const c = document.createElement('canvas'); c.width = c.height = 128;
+  const g = c.getContext('2d'), gr = g.createRadialGradient(64, 64, 0, 64, 64, 64);
+  gr.addColorStop(0, 'rgba(0,0,0,0.6)'); gr.addColorStop(0.55, 'rgba(0,0,0,0.2)'); gr.addColorStop(1, 'rgba(0,0,0,0)');
+  g.fillStyle = gr; g.fillRect(0, 0, 128, 128);
+  const sh = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(c), transparent: true, depthWrite: false }));
+  sh.rotation.x = -Math.PI / 2; sh.position.y = -2.3; sh.scale.setScalar(5.5); scene.add(sh);
+}
+
+// standard scheme: R red, L orange, U white, D yellow, F green, B blue
+const cols = [0xb71234, 0xff5800, 0xffffff, 0xffd500, 0x009b48, 0x0046ad];
+const plastic = new THREE.MeshPhysicalMaterial({ color: 0x08080a, roughness: 0.42, clearcoat: 0.35, clearcoatRoughness: 0.45 });
+const stick = cols.map(c => new THREE.MeshPhysicalMaterial({ color: c, roughness: 0.25, clearcoat: 1, clearcoatRoughness: 0.1, envMapIntensity: 0.9 }));
+const bodyGeo = new RoundedBoxGeometry(0.98, 0.98, 0.98, 4, 0.11), sGeo = roundedRect(0.82, 0.13);
+const faceRot = [[0, Math.PI / 2, 0], [0, -Math.PI / 2, 0], [-Math.PI / 2, 0, 0], [Math.PI / 2, 0, 0], [0, 0, 0], [0, Math.PI, 0]];
+const faceDir = [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]];
+const cubies = [];
+for (let x = -1; x <= 1; x++) for (let y = -1; y <= 1; y++) for (let z = -1; z <= 1; z++) {
+  const c = new THREE.Group(); c.position.set(x, y, z); root.add(c); cubies.push(c);
+  c.add(new THREE.Mesh(bodyGeo, plastic));
+  faceDir.forEach((d, i) => {
+    if (d[0] * x + d[1] * y + d[2] * z !== 1) return;
+    const s = new THREE.Mesh(sGeo, stick[i]); s.rotation.set(...faceRot[i]); s.position.set(d[0] * 0.492, d[1] * 0.492, d[2] * 0.492); c.add(s);
+  });
+}
+
+// ---------- moves: full notation (R R' R2, wide r, slices M E S) ----------
+const FACE_ORDER = ['r', 'l', 'u', 'd', 'f', 'b'];           // sticker colour index -> original face
+cubies.forEach(c => c.children.slice(1).forEach((s, k) => { s.userData.col = s.userData.col ?? null; }));
+// tag each sticker with its colour index (stickers were added in faceDir order, outward faces only)
+for (const c of cubies) {
+  const p = c.position, idxs = faceDir.map((d, i) => (d[0] * p.x + d[1] * p.y + d[2] * p.z === 1 ? i : -1)).filter(i => i >= 0);
+  c.children.slice(1).forEach((s, k) => s.userData.col = idxs[k]);
+}
+const DEF = {
+  R: ['x', [1], -1], L: ['x', [-1], 1], U: ['y', [1], -1], D: ['y', [-1], 1], F: ['z', [1], -1], B: ['z', [-1], 1],
+  M: ['x', [0], 1], E: ['y', [0], 1], S: ['z', [0], -1],
+  r: ['x', [1, 0], -1], l: ['x', [-1, 0], 1], u: ['y', [1, 0], -1], d: ['y', [-1, 0], 1], f: ['z', [1, 0], -1], b: ['z', [-1, 0], 1],
+};
+function parseMove(tok) {
+  const m = /^([RLUDFBMESrludfb])(2)?(prime|PRIME|Prime|')?$/.exec(tok.trim());
+  if (!m) return null;
+  const [a, layers, cw] = DEF[m[1]], turns = m[2] ? 2 : 1, sign = m[3] ? -1 : 1;
+  return { a, layers, angle: cw * sign * turns * Math.PI / 2, turns, label: m[1] + (m[2] ? '2' : '') + (m[3] && !m[2] ? "'" : '') };
+}
+const parseSeq = s => (Array.isArray(s) ? s.join(' ') : s || '').split(/\s+/).filter(Boolean).map(parseMove).filter(Boolean);
+function bake(piv) {
+  [...piv.children].forEach(c => { root.attach(c); c.position.set(Math.round(c.position.x), Math.round(c.position.y), Math.round(c.position.z)); c.quaternion.normalize(); });
+  root.remove(piv);
+}
+function grab(m) {
+  const piv = new THREE.Group(); root.add(piv);
+  cubies.filter(c => m.layers.includes(Math.round(c.position[m.a]))).forEach(c => piv.attach(c));
+  return piv;
+}
+function applyNow(m) { const p = grab(m); p.rotation[m.a] = m.angle; p.updateMatrixWorld(); bake(p); }
+
+// ---------- read the cube into the solver's 54-letter format ----------
+const _n = new THREE.Vector3(), _q = new THREE.Quaternion();
+function facelets() {
+  const map = {};
+  for (const c of cubies) for (const s of c.children.slice(1)) {
+    _q.copy(c.quaternion).multiply(s.quaternion); _n.set(0, 0, 1).applyQuaternion(_q);
+    const n = [Math.round(_n.x), Math.round(_n.y), Math.round(_n.z)];
+    const p = [Math.round(c.position.x), Math.round(c.position.y), Math.round(c.position.z)];
+    map[p.join() + '|' + n.join()] = s.userData.col;
+  }
+  return map;
+}
+const GRID = { // face normal, then [row, col] -> position, read like a book from outside
+  f: [[0, 0, 1], (r, c) => [c - 1, 1 - r, 1]],
+  r: [[1, 0, 0], (r, c) => [1, 1 - r, 1 - c]],
+  u: [[0, 1, 0], (r, c) => [c - 1, 1, r - 1]],
+  d: [[0, -1, 0], (r, c) => [c - 1, -1, 1 - r]],
+  l: [[-1, 0, 0], (r, c) => [-1, 1 - r, c - 1]],
+  b: [[0, 0, -1], (r, c) => [1 - c, 1 - r, -1]],
+};
+function stateString() {
+  const map = facelets(), centre = {}, letterOf = {};
+  for (const f in GRID) { const [n, at] = GRID[f]; centre[f] = map[at(1, 1).join() + '|' + n.join()]; letterOf[centre[f]] = f; }
+  let s = '';
+  for (const f of ['f', 'r', 'u', 'd', 'l', 'b']) { const [n, at] = GRID[f];
+    for (let r = 0; r < 3; r++) for (let c = 0; c < 3; c++) s += letterOf[map[at(r, c).join() + '|' + n.join()]]; }
+  return s;
+}
+const isSolved = () => { const s = stateString(); for (let i = 0; i < 54; i += 9) if (new Set(s.slice(i, i + 9)).size !== 1) return false; return true; };
+
+// ---------- solver (Fridrich / CFOP), loaded from the web ----------
+let solver = null;
+const solverReady = import('https://esm.sh/rubiks-cube-solver@1.2.0').then(m => { solver = m.default || m; }).catch(() => {});
+function cfopPlan() {
+  if (!solver) return null;
+  try {
+    const r = solver(stateString(), { partitioned: true });
+    const plan = [['cross', parseSeq(r.cross)], ['F2L', parseSeq(r.f2l)], ['OLL', parseSeq(r.oll)], ['PLL', parseSeq(r.pll)]].filter(p => p[1].length);
+    // check it on a copy of the state: apply instantly, test, undo
+    const all = plan.flatMap(p => p[1]);
+    all.forEach(applyNow); const ok = isSolved(); all.slice().reverse().forEach(m => applyNow({ ...m, angle: -m.angle }));
+    return ok ? plan : null;
+  } catch (e) { return null; }
+}
+
+const rndScramble = n => { const s = []; let la = '';
+  while (s.length < n) { const f = 'RLUDFB'[Math.random() * 6 | 0]; if (f === la) continue; la = f;
+    s.push(parseMove(f + ['', "'", '2'][Math.random() * 3 | 0])); } return s; };
+
+// ---------- playback ----------
+const drag = { yaw: 0, pitch: 0, vy: 0, vp: 0, on: false, x: 0, y: 0 };
+box.addEventListener('pointerdown', e => { drag.on = true; drag.x = e.clientX; drag.y = e.clientY; drag.vy = drag.vp = 0; box.setPointerCapture(e.pointerId); });
+box.addEventListener('pointermove', e => {
+  if (!drag.on) return;
+  const dx = e.clientX - drag.x, dy = e.clientY - drag.y; drag.x = e.clientX; drag.y = e.clientY;
+  drag.yaw += dx * 0.01; drag.pitch = Math.max(-0.9, Math.min(0.9, drag.pitch + dy * 0.008));
+  drag.vy = dx * 0.6; drag.vp = dy * 0.35;
+});
+box.addEventListener('pointerup', () => drag.on = false);
+box.addEventListener('pointercancel', () => drag.on = false);
+
+// ---------- playback: assemble on load, scramble, then the solve follows the scroll ----------
+const inv = m => ({ ...m, angle: -m.angle });
+const ease = k => k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
+let mode = 'assemble', t0 = -1, cur = null, pivot = null, scr = [], si = 0, wait = 0;
+let stages = [], flat = [], bounds = [0], done = 0, pos = 0, act = null, celebrate = -1, celebrated = false;
+
+// 1. assemble: every piece starts scattered and spun, then flies home
+const home = cubies.map(c => ({ p: c.position.clone(), q: c.quaternion.clone() }));
+const from = cubies.map(c => {
+  const d = c.position.clone(); if (d.lengthSq() === 0) d.set(0, 0.01, 0);
+  d.normalize().multiplyScalar(9 + Math.random() * 10).add(new THREE.Vector3((Math.random() - .5) * 3, (Math.random() - .5) * 3, (Math.random() - .5) * 3));
+  const q = new THREE.Quaternion().setFromEuler(new THREE.Euler(Math.random() * 6, Math.random() * 6, Math.random() * 6));
+  return { p: c.position.clone().add(d), q, delay: (3 - c.position.length()) * 0.06 + Math.random() * 0.25 };
+});
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+if (calm) from.forEach(f => f.delay = -10);   // reduced motion: no fly-in, the cube is simply there
+cubies.forEach((c, i) => { c.position.copy(from[i].p); c.quaternion.copy(from[i].q); c.scale.setScalar(0.001); });
+function assemble(now) {
+  if (t0 < 0) t0 = now;
+  let all = true;
+  cubies.forEach((c, i) => {
+    const k = Math.max(0, Math.min(1, (now - t0 - from[i].delay) / 1.1)); if (k < 1) all = false;
+    const e = 1 - Math.pow(1 - k, 4), back = 1 + 2.2 * Math.pow(k - 1, 3) + 1.2 * Math.pow(k - 1, 2); // ease-out with a little overshoot
+    c.position.lerpVectors(from[i].p, home[i].p, k < 1 ? back : 1);
+    c.quaternion.slerpQuaternions(from[i].q, home[i].q, e);
+    c.scale.setScalar(Math.min(1, k * 3) || 0.001);
+  });
+  if (all) { cubies.forEach((c, i) => { c.position.copy(home[i].p); c.quaternion.copy(home[i].q); c.scale.setScalar(1); }); mode = 'scramble'; scr = goodScramble(); si = 0; wait = 0.35; show(); }
+}
+
+// pick a scramble the solver handles (it fails on roughly 1 in 300), tested instantly on the cube and undone
+function goodScramble() {
+  for (let k = 0; k < 8; k++) {
+    const sc = rndScramble(18); if (!solver) return sc;
+    sc.forEach(applyNow); const ok = !!cfopPlan(); sc.slice().reverse().forEach(m => applyNow(inv(m)));
+    if (ok) return sc;
+  }
+  return rndScramble(18);
+}
+// 2. map scroll to a (fractional) number of solve moves; each stage spans one section
+const secs = ['experience', 'projects', 'awards'].map(id => document.getElementById(id));
+let userScrolled = false;
+addEventListener('scroll', () => { if (mode === 'scroll') userScrolled = true; }, { passive: true });
+['wheel', 'touchmove', 'keydown'].forEach(ev => addEventListener(ev, () => userScrolled = true, { passive: true }));
+function target() {
+  if (!userScrolled) return 0;
+  const max = document.documentElement.scrollHeight - innerHeight; if (max <= 0 || !flat.length) return 0;
+  // spread the solve over the whole scroll range, in proportion to where each section starts
+  const top = el => el.getBoundingClientRect().top + scrollY, t0 = top(document.getElementById('about')), t3 = top(secs[2]);
+  const y = scrollY, at = el => max * 0.8 * (top(el) - t0) / Math.max(1, t3 - t0);
+  // anchor scroll positions: about -> experience (cross), -> projects (F2L), -> awards and bottom (OLL, PLL)
+  const ys = [0, at(secs[0]), at(secs[1]), at(secs[2]), max];
+  for (let i = 1; i < ys.length; i++) ys[i] = Math.max(ys[i], ys[i - 1] + 1);
+  const ms = stages.length === 4 ? [0, bounds[1], bounds[2], bounds[3], bounds[4]]
+    : [0, flat.length * .25, flat.length * .6, flat.length * .8, flat.length];
+  for (let i = 1; i < ys.length; i++) if (y <= ys[i]) return ms[i - 1] + (ms[i] - ms[i - 1]) * Math.max(0, (y - ys[i - 1]) / (ys[i] - ys[i - 1]));
+  return flat.length;
+}
+
+function show() {
+  if (typeof M !== 'undefined' && M.caption) { out.innerHTML = M.caption; return; }
+  if (mode === 'assemble') { out.innerHTML = ''; return; }
+  if (mode === 'scramble') { out.innerHTML = `<span class="ph">scramble</span>` + scr.map((m, i) => `<span class="${i === si - 1 ? 'now' : i < si ? 'done' : ''}">${m.label}</span>`).join(' '); return; }
+  if (mode === 'wait') { out.innerHTML = `<span class="ph">solving…</span>`; return; }
+  if (done >= flat.length) { out.innerHTML = `<span class="ph">solved ✓</span>` + stages.map(s => `<span class="done">${s[0]} ${s[1].length}</span>`).join(' · '); return; }
+  if (done === 0 && !act) { out.innerHTML = `<span class="ph">scroll to solve ↓</span>` + `<span>${stages.map(s => s[0]).join(' · ')}</span>`; return; }
+  let s = 0; while (s < stages.length - 1 && done >= bounds[s + 1]) s++;
+  const k = done - bounds[s];
+  out.innerHTML = `<span class="ph">${stages[s][0]}</span>` + stages[s][1].map((m, i) => `<span class="${i === k && act ? 'now' : i < k ? 'done' : ''}">${m.label}</span>`).join(' ');
+}
+
+async function plan() {
+  mode = 'wait'; show();
+  await Promise.race([solverReady, new Promise(r => setTimeout(r, 4000))]);
+  stages = cfopPlan() || [['solve', scr.slice().reverse().map(m => ({ ...inv(m), label: m.label.endsWith("'") ? m.label.slice(0, -1) : m.label.endsWith('2') ? m.label : m.label + "'" }))]];
+  flat = stages.flatMap(s => s[1]); bounds = [0]; stages.forEach(s => bounds.push(bounds[bounds.length - 1] + s[1].length));
+  done = 0; pos = 0; mode = 'scroll'; show();
+}
+
+// 3. move the cube to `pos` moves into the solve, forwards or backwards
+function seek(p) {
+  const want = Math.floor(p);
+  while (want > done) { if (act) { act.rotation[flat[done].a] = flat[done].angle; bake(act); act = null; } else applyNow(flat[done]); done++; }
+  while (want < done) { if (act) { act.rotation[flat[done].a] = 0; bake(act); act = null; } done--; applyNow(inv(flat[done])); }
+  const f = p - done;
+  if (f > 0.002 && done < flat.length) { if (!act) act = grab(flat[done]); act.rotation[flat[done].a] = ease(f) * flat[done].angle; }
+  else if (act) { act.rotation[flat[done].a] = 0; bake(act); act = null; }
+}
+
+let lastShown = '';
+function step(dt, now) {
+  if (!drag.on) { drag.yaw += drag.vy * dt; drag.pitch += drag.vp * dt; drag.vy *= Math.pow(0.04, dt); drag.vp *= Math.pow(0.04, dt); drag.pitch *= Math.pow(0.5, dt); }
+  morphStep(dt);
+  const bv = M.blend, vx = 0.55 + (M.view[0] - 0.55) * bv, vy = -Math.PI / 4 + (M.view[1] + Math.PI / 4) * bv;
+  holder.rotation.set(vx + drag.pitch, vy + drag.yaw + Math.sin(now * 0.3) * 0.12 * (1 - 0.6 * bv), 0);
+  holder.position.y = Math.sin(now * 1.1) * 0.06;
+  if (celebrate >= 0) {
+    const k = Math.min(1, (now - celebrate) / 1.3), e = 1 - Math.pow(1 - k, 3);
+    root.rotation.y = e * Math.PI * 2; root.scale.setScalar(S * (1 + 0.06 * Math.sin(k * Math.PI)));
+    if (k >= 1) { root.rotation.y = 0; root.scale.setScalar(S); celebrate = -1; }
+  }
+  if (mode === 'assemble') return assemble(now);
+  if (mode === 'scramble') {
+    if (!cur) {
+      if (wait > 0) { wait -= dt; return; }
+      if (si >= scr.length) { plan(); return; }
+      cur = scr[si++]; t0 = now; pivot = grab(cur); show();
+    }
+    const k = Math.min(1, (now - t0) / (cur.turns === 2 ? 0.16 : 0.11));
+    pivot.rotation[cur.a] = ease(k) * cur.angle;
+    if (k >= 1) { bake(pivot); cur = null; wait = 0.015; }
+    return;
+  }
+  if (mode !== 'scroll' || M.on) return;
+  // chase the scroll target at a speed that keeps each turn readable
+  const tg = target(), diff = tg - pos, speed = Math.min(7, Math.max(3, Math.abs(diff) * 2));
+  pos = Math.abs(diff) < speed * dt ? tg : pos + Math.sign(diff) * speed * dt;
+  seek(pos);
+  if (done >= flat.length && !celebrated) { celebrated = true; celebrate = now; }
+  if (pos < flat.length - 0.5) celebrated = false;
+  const key = done + '|' + !!act; if (key !== lastShown) { lastShown = key; show(); }
+}
+
+// ---------- hover a project: the cube breaks into points and re-forms as that project ----------
+const NP = 6000;
+const dotTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d');
+  const r = g.createRadialGradient(32, 32, 0, 32, 32, 32); r.addColorStop(0, '#fff'); r.addColorStop(0.55, '#fff'); r.addColorStop(1, 'rgba(255,255,255,0)');
+  g.fillStyle = r; g.fillRect(0, 0, 64, 64); return new THREE.CanvasTexture(c); })();
+const pGeo = new THREE.BufferGeometry();
+const pPos = new Float32Array(NP * 3), pCol = new Float32Array(NP * 3);
+pGeo.setAttribute('position', new THREE.BufferAttribute(pPos, 3));
+pGeo.setAttribute('color', new THREE.BufferAttribute(pCol, 3));
+const pMat = new THREE.PointsMaterial({ size: 3, sizeAttenuation: false, vertexColors: true, map: dotTex, transparent: true, depthWrite: false });
+const points = new THREE.Points(pGeo, pMat); points.visible = false; points.frustumCulled = false; root.add(points);
+const M = { on: false, key: null, from: new Float32Array(NP * 3), to: new Float32Array(NP * 3), fc: new Float32Array(NP * 3), tc: new Float32Array(NP * 3),
+  lift: new Float32Array(NP * 3), delay: new Float32Array(NP), t: 1, back: false, caption: '', view: [0.55, -Math.PI / 4], blend: 0 };
+for (let i = 0; i < NP; i++) { M.delay[i] = Math.random() * 0.35; const v = new THREE.Vector3().randomDirection().multiplyScalar(0.4 + Math.random() * 0.9); M.lift.set([v.x, v.y, v.z], 3 * i); }
+const hex = h => new THREE.Color(h);
+
+// sample the stickers of the cube as it is right now (any scramble, mid-turn too)
+const _m = new THREE.Matrix4(), _v = new THREE.Vector3();
+function cubeCloud() {
+  const p = new Float32Array(NP * 3), c = new Float32Array(NP * 3), st = [];
+  root.updateMatrixWorld(true); const toRoot = _m.copy(root.matrixWorld).invert();
+  cubies.forEach(cb => cb.children.slice(1).forEach(s => st.push(s)));
+  for (let i = 0; i < NP; i++) {
+    const s = st[i % st.length], col = hex(cols[s.userData.col]);
+    _v.set((Math.random() - .5) * 0.8, (Math.random() - .5) * 0.8, 0).applyMatrix4(s.matrixWorld).applyMatrix4(toRoot);
+    p.set([_v.x, _v.y, _v.z], 3 * i); c.set([col.r, col.g, col.b], 3 * i);
+  }
+  return { p, c };
+}
+// fill: n points uniformly inside an axis box, with a colour
+function boxFill(p, c, i0, n, [x0, y0, z0], [x1, y1, z1], col) {
+  for (let i = i0; i < i0 + n; i++) { p.set([x0 + Math.random() * (x1 - x0), y0 + Math.random() * (y1 - y0), z0 + Math.random() * (z1 - z0)], 3 * i); c.set([col.r, col.g, col.b], 3 * i); }
+  return i0 + n;
+}
+const ACC = hex(0x7cc4ff), GREY = hex(0x5d6573), RED = hex(0xff6b6b);
+function bars(heights, colsArr, width = 0.55, gap = 0.3) {
+  const p = new Float32Array(NP * 3), c = new Float32Array(NP * 3), tot = heights.reduce((a, b) => a + Math.max(b, 0.12), 0);
+  const x0 = -((heights.length - 1) * (width + gap)) / 2; let i = 0;
+  heights.forEach((h, k) => { const n = k === heights.length - 1 ? NP - i : Math.round(NP * Math.max(h, 0.12) / tot);
+    const x = x0 + k * (width + gap); i = boxFill(p, c, i, n, [x - width / 2, -1.3, -width / 2], [x + width / 2, -1.3 + Math.max(h, 0.04), width / 2], colsArr[k]); });
+  return { p, c };
+}
+let roomData = null;
+fetch('assets/roomdiff.json').then(r => r.json()).then(d => roomData = d).catch(() => {});
+let bookData = null; fetch('assets/book.json').then(r => r.json()).then(d => bookData = d).catch(() => {});
+let raceData = null; fetch('assets/race.json').then(r => r.json()).then(d => raceData = d).catch(() => {});
+let thermData = null; fetch('assets/thermal.json').then(r => r.json()).then(d => thermData = d).catch(() => {});
+
+const SHAPES = {
+  ori: { view: [0.5, -0.6], caption: 'ORI · sketch of a construction-site scan, coloured by height', make() {
+    // illustrative only: a slab, a grid of columns, a half-built upper floor and a wall
+    const p = new Float32Array(NP * 3), c = new Float32Array(NP * 3), ramp = y => new THREE.Color().setHSL(0.62 - 0.45 * (y + 1.3) / 2.6, 0.7, 0.55);
+    for (let i = 0; i < NP; i++) {
+      let x, y, z, r = Math.random();
+      if (r < 0.38) { x = (Math.random() - .5) * 3.6; z = (Math.random() - .5) * 3.6; y = -1.3 + (Math.random() - .5) * 0.03; }
+      else if (r < 0.62) { const cx = [-1.2, 0, 1.2][Math.random() * 3 | 0], cz = [-1.2, 0, 1.2][Math.random() * 3 | 0], a = Math.random() * 6.283;
+        x = cx + Math.cos(a) * 0.1; z = cz + Math.sin(a) * 0.1; y = -1.3 + Math.random() * 2.5; }
+      else if (r < 0.82) { x = -1.8 + Math.random() * 2.2; z = (Math.random() - .5) * 3.6; y = 1.2; }
+      else { x = 1.8; z = (Math.random() - .5) * 3.6; y = -1.3 + Math.random() * 1.6; if (Math.abs(z) < 0.5 && y < 0) { y += 1.6; } }
+      p.set([x, y, z], 3 * i); const col = ramp(y); c.set([col.r, col.g, col.b], 3 * i);
+    } return { p, c }; } },
+  roomdiff: { view: [0.9, -0.6], caption: 'room-diff · its reconstruction of the test room: box moved (blue; faded where it was), ball added (green), bin removed (faded red)', make() {
+    if (!roomData) return null; const d = roomData, p = new Float32Array(NP * 3), c = new Float32Array(NP * 3);
+    // dollhouse cut: keep walls only up to half height so you can see in
+    const idx = []; for (let j = 0; j < d.t.length; j++) if (d.t[j] !== 0 || d.p[3 * j + 1] < 520) idx.push(j); const n = idx.length;
+    const tint = [null, [0.49, 0.77, 1], [0.16, 0.27, 0.4], [0.43, 0.91, 0.63], [0.45, 0.15, 0.17]];
+    for (let i = 0; i < NP; i++) { const j = idx[i < n ? i : (Math.random() * n | 0)], x = d.p[3 * j] / 1000, y = d.p[3 * j + 1] / 1000, z = d.p[3 * j + 2] / 1000, t = d.t[j];
+      p.set([x, y - 0.35, z], 3 * i);
+      let col = tint[t]; if (!col) { const f = y < 0.05 ? 0.28 : 0.4 + 0.5 * Math.min(1, y * 1.8); col = y < 0.05 ? [f * 0.95, f * 0.9, f * 0.85] : [f * 0.82, f * 0.87, f]; }
+      c.set(col, 3 * i); }
+    // dotted arc from where the box was to where it is now
+    const mean = t => { let x = 0, y = 0, z = 0, k = 0; for (let j = 0; j < d.t.length; j++) if (d.t[j] === t) { x += d.p[3 * j]; y += d.p[3 * j + 1]; z += d.p[3 * j + 2]; k++; } return [x / k / 1000, y / k / 1000 - 0.35, z / k / 1000]; };
+    const A = mean(2), B = mean(1), TR = 160;
+    for (let k = 0; k < TR; k++) { const i = NP - TR + k, f = Math.floor(k / 8) / (TR / 8 - 1), r = 0.02;
+      p.set([A[0] + (B[0] - A[0]) * f + (Math.random() - .5) * r, A[1] + (B[1] - A[1]) * f + Math.sin(Math.PI * f) * 0.55 + (Math.random() - .5) * r, A[2] + (B[2] - A[2]) * f + (Math.random() - .5) * r], 3 * i);
+      c.set([0.49, 0.77, 1], 3 * i); }
+    return { p, c }; } },
+  drone: { view: [0.12, -0.28], caption: 'drone · real thermal frame at night; warm bodies stand out, boxes are the model\'s detections', make() {
+    if (!thermData) return null; const { W, H, h, boxes } = thermData, p = new Float32Array(NP * 3), c = new Float32Array(NP * 3);
+    const sx = 3.9, sy = sx * (thermData.aspect || 0.42), X = u => (u - .5) * sx, Yv = v => (.5 - v) * sy, Z = t => Math.pow(t, 1.6) * 0.9 - 0.3;
+    const heat = t => { const st = [[.08, .04, .16], [.45, .1, .48], [.95, .42, .12], [1, .95, .7]], k = Math.min(2.999, t * 3), i = k | 0, f = k - i;
+      return st[i].map((v, d) => v + (st[i + 1][d] - v) * f); };
+    let i = 0;
+    for (let v = 0; v < H; v++) for (let u = 0; u < W; u++, i++) { const t = h[v * W + u] / 255; p.set([X(u / W), Yv(v / H), Z(t)], 3 * i); c.set(heat(t), 3 * i); }
+    const per = Math.floor((NP - i) / Math.max(1, boxes.length)), YEL = [0.85, 1, 0.25];
+    boxes.forEach(([x0, y0, x1, y1]) => { const z = Z(0.75), xa = X(x0), xb = X(x1), ya = Yv(y1), yb = Yv(y0);
+      for (let k = 0; k < per && i < NP; k++, i++) { const per2 = 2 * ((xb - xa) + (yb - ya)); let q = k / per * per2, x, y;
+        if (q < xb - xa) { x = xa + q; y = ya; } else if ((q -= xb - xa) < yb - ya) { x = xb; y = ya + q; } else if ((q -= yb - ya) < xb - xa) { x = xb - q; y = yb; } else { q -= xb - xa; x = xa; y = yb - q; }
+        p.set([x, y, z], 3 * i); c.set(YEL, 3 * i); } });
+    for (; i < NP; i++) { p.set([0, 0, -0.3], 3 * i); c.set([.08, .04, .16], 3 * i); }
+    return { p, c }; } },
+  bfreplay: { view: [0.42, -0.5], caption: 'bfreplay · one real race from the archive (Down Royal, 21 Jun 2025): each runner\'s chance over the last hour, replayed', make() {
+    if (!raceData) return null; const fin = a => a.p[a.p.length - 1], R = raceData.runners.filter(r => !r.win).sort((a, b) => fin(a) - fin(b)).concat(raceData.runners.filter(r => r.win)); // winner in the front lane
+    const p = new Float32Array(NP * 3), c = new Float32Array(NP * 3), start = new Float32Array(NP * 3), ft = new Float32Array(NP), lane = new Uint8Array(NP), kind = new Uint8Array(NP);
+    const nR = R.length, S = R[0].p.length - 1, X = f => (f - .5) * 3.8, Z = r => (r - (nR - 1) / 2) * 0.62, H = pr => Math.min(2.4, 6.5 / pr), base = -1.0;
+    const hAt = (run, f) => { const q = f * S, k0 = Math.min(S - 1, Math.floor(q)), w = q - k0; return H(run.p[k0]) * (1 - w) + H(run.p[k0 + 1]) * w; };
+    const colOf = (run, r) => run.win ? [0.55, 0.82, 1] : [0.42 + 0.06 * (r % 2), 0.46 + 0.06 * (r % 2), 0.53 + 0.06 * (r % 2)];
+    const BASE = 70, perLine = Math.floor((NP - BASE * nR) / nR); let i = 0;
+    R.forEach((run, r) => {
+      const col = colOf(run, r), th = run.win ? 0.045 : 0.028, n = r === nR - 1 ? NP - i - BASE : perLine;
+      for (let k = 0; k < n; k++, i++) { const f = Math.random(); ft[i] = f; lane[i] = r; kind[i] = 0;
+        p.set([X(f), base + hAt(run, f) + (Math.random() - .5) * th, Z(r) + (Math.random() - .5) * th], 3 * i); c.set(col, 3 * i); }
+      for (let k = 0; k < BASE; k++, i++) { const f = k / (BASE - 1); ft[i] = f; lane[i] = r; kind[i] = 1;   // faint dotted baseline for the lane
+        p.set([X(f), base, Z(r)], 3 * i); c.set([0.12, 0.13, 0.16], 3 * i); }
+    });
+    const head = (j, rv) => { const r = lane[j], run = R[r]; return kind[j] ? [X(rv), base, Z(r)] : [X(rv), base + hAt(run, rv), Z(r)]; };
+    for (let j = 0; j < NP; j++) start.set(head(j, 0), 3 * j);
+    const labels = R.map((run, r) => ({ at: [X(1) + 0.12, base + hAt(run, 1), Z(r)], cls: run.win ? 'win' : '',
+      text: `${run.name} ${run.p[0]} → ${fin(run)}${run.win ? ' · won' : ''}` }))
+      .concat([{ at: [X(0), base - 0.08, Z(nR - 1) + 0.35], cls: 'axis', text: '1 hr before' }, { at: [X(1), base - 0.08, Z(nR - 1) + 0.35], cls: 'axis', text: 'the off' }]);
+    return { p, c, start, labels, tick(t, pos) {   // replay: every line draws itself left to right
+      const rv = Math.min(1, t / 2.8), e = 1 - Math.pow(1 - rv, 2);
+      for (let j = 0; j < NP; j++) { if (ft[j] <= e) { pos[3 * j] = p[3 * j]; pos[3 * j + 1] = p[3 * j + 1]; pos[3 * j + 2] = p[3 * j + 2]; }
+        else { const h = head(j, e); pos[3 * j] = h[0]; pos[3 * j + 1] = h[1]; pos[3 * j + 2] = h[2]; } }
+      return rv >= 1; } };
+  } },
+  book: { view: [0.5, -0.22], caption: 'order book · 60 s of the real BTCUSDT book from my recording: cumulative depth within $40 of the mid, one slice per second', make() {
+    if (!bookData) return null; const Sl = bookData.slices, n = Sl.length, W = bookData.width_usd, NB = Sl[0].b.length;
+    const mids = Sl.map(q => q.mid), sx = 3.8 / (2 * W);   // each slice centred on its own mid price
+    const maxC = Math.max(...Sl.map(q => Math.max(q.b[NB - 1], q.a[NB - 1]))), base = -1.0;
+    const X = o => o * sx, Z = k => (k / (n - 1) - .5) * 2.6, Hc = v => 2.1 * Math.sqrt(v / maxC);
+    const cum = (arr, o) => { const q = Math.min(NB - 1, o / W * NB), k0 = Math.floor(q); return arr[k0]; };
+    const p = new Float32Array(NP * 3), c = new Float32Array(NP * 3), start = new Float32Array(NP * 3), ft = new Float32Array(NP), sl = new Uint16Array(NP);
+    const per = Math.floor(NP / n); let i = 0;
+    const BID = [0.35, 0.88, 0.66], ASK = [1, 0.47, 0.47];
+    for (let k = 0; k < n; k++) { const q = Sl[k], age = 0.4 + 0.6 * k / (n - 1);
+      for (let m = 0; m < (k === n - 1 ? NP - i : per); m++, i++) { const side = m % 2, o = Math.pow(Math.random(), 0.8) * W;
+        p.set([X(side ? o : -o), base + Hc(cum(side ? q.a : q.b, o)), Z(k)], 3 * i); c.set((side ? ASK : BID).map(v => v * age), 3 * i); ft[i] = k / (n - 1); sl[i] = k; } }
+    for (let j = 0; j < NP; j++) start.set([p[3 * j], base, Z(0)], 3 * j);
+    const move = Math.round(mids[n - 1] - mids[0]);
+    const labels = [{ at: [X(-W * 0.85), base + Hc(Sl[0].b[NB - 1]) + 0.25, Z(0)], cls: 'bid', text: 'bids' },
+      { at: [X(W * 0.6), base + Hc(Sl[0].a[NB - 1]) + 0.25, Z(0)], cls: 'ask', text: 'asks' },
+      { at: [X(0) - 0.25, base - 0.2, Z(n - 1) + 0.2], cls: 'win', text: `now: mid $${Math.round(mids[n - 1]).toLocaleString()} (${move >= 0 ? '+' : '−'}$${Math.abs(move)} in 60 s)` },
+      { at: [X(W) + 0.2, base, Z(0)], cls: 'axis', text: '60 s ago' },
+      { at: [X(-W) - 0.1, base - 0.18, Z(n - 1) + 0.2], cls: 'axis', text: '−$40' }, { at: [X(W) - 0.1, base - 0.18, Z(n - 1) + 0.2], cls: 'axis', text: '+$40' }];
+    return { p, c, start, labels, tick(t, pos) {   // replay: slices arrive one per frame-second, oldest first
+      const rv = Math.min(1, t / 3.0);
+      for (let j = 0; j < NP; j++) { if (ft[j] <= rv) { pos[3 * j] = p[3 * j]; pos[3 * j + 1] = p[3 * j + 1]; pos[3 * j + 2] = p[3 * j + 2]; }
+        else { pos[3 * j] = p[3 * j]; pos[3 * j + 1] = base; pos[3 * j + 2] = (rv - .5) * 2.6; } }
+      return rv >= 1; } };
+  } },
+  solver: { view: [0.08, -0.1], caption: 'webcam solver · this cube, unfolded into the net the solver reads', make() {
+    const map = facelets(), p = new Float32Array(NP * 3), c = new Float32Array(NP * 3), cells = [];
+    const at = { u: [1, 0], l: [0, 1], f: [1, 1], r: [2, 1], b: [3, 1], d: [1, 2] }, sz = 0.3;
+    for (const f in at) { const [n, g] = GRID[f]; for (let r = 0; r < 3; r++) for (let q = 0; q < 3; q++) {
+      const col = cols[map[g(r, q).join() + '|' + n.join()]]; cells.push({ x: (at[f][0] * 3 + q - 5.5) * sz, y: (4 - (at[f][1] * 3 + r)) * sz, col: hex(col ?? 0x333333) }); } }
+    for (let i = 0; i < NP; i++) { const e = cells[i % cells.length]; p.set([e.x + (Math.random() - .5) * sz * 0.8, e.y + (Math.random() - .5) * sz * 0.8, 0], 3 * i); c.set([e.col.r, e.col.g, e.col.b], 3 * i); }
+    return { p, c }; } },
+  chess: { view: [0.75, -0.5], caption: 'chess engine · an 8×8 board, as the bitboards see it', make() {
+    const p = new Float32Array(NP * 3), c = new Float32Array(NP * 3), sq = 0.4, L = hex(0x9aa0aa), D = hex(0x2c313a), hot = new Set([27, 36, 21, 42]);
+    for (let i = 0; i < NP; i++) { const k = i % 64, r = k >> 3, q = k & 7, col = hot.has(k) ? ACC : (r + q) % 2 ? D : L;
+      p.set([(q - 3.5) * sq + (Math.random() - .5) * sq * 0.85, -0.2, (r - 3.5) * sq + (Math.random() - .5) * sq * 0.85], 3 * i); c.set([col.r, col.g, col.b], 3 * i); }
+    return { p, c }; } },
+};
+
+function morphTo(key) {
+  if (mode !== 'scroll') return;
+  let tgt;
+  if (key) { tgt = SHAPES[key].make(); if (!tgt) return; }
+  if (!M.on) { // start from the solid cube
+    if (!key) return;
+    const cc = cubeCloud(); pPos.set(cc.p); pCol.set(cc.c);
+    cubies.forEach(cb => cb.visible = false); if (act) act.visible = true; points.visible = true; M.on = true;
+  }
+  M.from.set(pPos); M.fc.set(pCol);
+  M.final = key ? tgt : null; M.ticked = false;
+  if (key) { M.to.set(tgt.start || tgt.p); M.tc.set(tgt.c); M.view = SHAPES[key].view; M.caption = `<span class="ph">${SHAPES[key].caption.split(' · ')[0]}</span>${SHAPES[key].caption.split(' · ')[1]}`; M.back = false; }
+  else { const cc = cubeCloud(); M.to.set(cc.p); M.tc.set(cc.c); M.view = [0.55, -Math.PI / 4]; M.caption = ''; M.back = true; }
+  M.key = key; M.t = 0; show();
+}
+function morphStep(dt) {
+  M.blend += ((M.on && !M.back ? 1 : 0) - M.blend) * Math.min(1, dt * 4);
+  const ticking = M.on && !M.back && M.final && M.final.tick && !M.ticked;
+  if (!M.on || (M.t >= 1.6 && !ticking)) return;
+  M.t += dt;
+  if (M.t > 1.25 && ticking) { M.ticked = M.final.tick(M.t - 1.25, pPos); pGeo.attributes.position.needsUpdate = true; return; }
+  for (let i = 0; i < NP; i++) {
+    const k = Math.max(0, Math.min(1, (M.t - M.delay[i]) / 0.85)), e = k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2, a = Math.sin(Math.PI * e);
+    for (let d = 0; d < 3; d++) { const j = 3 * i + d;
+      pPos[j] = M.from[j] + (M.to[j] - M.from[j]) * e + M.lift[j] * a; pCol[j] = M.fc[j] + (M.tc[j] - M.fc[j]) * e; }
+  }
+  pGeo.attributes.position.needsUpdate = true; pGeo.attributes.color.needsUpdate = true;
+  if (M.t >= 1.2 && M.back) { cubies.forEach(cb => cb.visible = true); points.visible = false; M.on = false; M.back = false; M.t = 1.6; show(); }
+}
+pMat.size = 2.6 * renderer.getPixelRatio();
+// small text labels pinned to points of a shape (used by the race)
+const lab = document.createElement('div'); lab.id = 'plabels'; document.body.appendChild(lab);
+let labKey = null; const _p = new THREE.Vector3();
+function labelsOff() { if (labKey) { lab.innerHTML = ''; lab.classList.remove('on'); labKey = null; } }
+function labelsStep() {
+  const L = M.on && !M.back && M.ticked && M.final && M.final.labels;
+  if (!L) { labelsOff(); return; }
+  if (labKey !== M.key) { lab.innerHTML = L.map(l => `<span class="${l.cls}">${l.text}</span>`).join(''); labKey = M.key; requestAnimationFrame(() => lab.classList.add('on')); }
+  root.updateMatrixWorld(true); camera.updateMatrixWorld();
+  [...lab.children].forEach((el, k) => { _p.set(...L[k].at).applyMatrix4(root.matrixWorld).project(camera);
+    el.style.transform = `translate(${(_p.x + 1) / 2 * innerWidth}px, ${(1 - _p.y) / 2 * innerHeight}px) translateY(-50%)`; });
+}
+
+let hoverKey = null, hoverTimer = 0, overBox = false;
+const later = (fn, ms) => { clearTimeout(hoverTimer); hoverTimer = setTimeout(fn, ms); };
+const release = ms => later(() => { if (hoverKey && !overBox && !drag.on) { hoverKey = null; morphTo(null); } }, ms);
+document.querySelectorAll('[data-shape]').forEach(el => {
+  el.addEventListener('mouseenter', () => later(() => { if (hoverKey !== el.dataset.shape) { hoverKey = el.dataset.shape; morphTo(hoverKey); } }, 120));
+  // leaving a project gives you time to reach the shape and drag it
+  el.addEventListener('mouseleave', () => release(1200));
+});
+// while the cursor is on the shape (or dragging it), keep it
+box.addEventListener('pointerenter', () => { overBox = true; if (hoverKey) clearTimeout(hoverTimer); });
+box.addEventListener('pointerleave', () => { overBox = false; if (hoverKey) release(500); });
+addEventListener('pointerup', () => { if (hoverKey && !overBox) release(500); });
+
+function resize() { renderer.setSize(innerWidth, innerHeight, false); }
+addEventListener('resize', resize);
+const TAN = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
+function frameCamera() {
+  const r = box.getBoundingClientRect(), B = r.width || 1, cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+  const n = camera.near, s = 2 * n * TAN / B;   // world units per pixel on the near plane, as if the box were the whole view
+  camera.position.set(0, 0, 9.3);
+  camera.projectionMatrix.makePerspective(-cx * s, (innerWidth - cx) * s, cy * s, -(innerHeight - cy) * s, n, camera.far);
+  camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert();
+}
+
+let last = performance.now(), running = false;
+function frame(t) {
+  if (!running) return;
+  const dt = Math.min(0.05, (t - last) / 1000); last = t;
+  step(dt, t / 1000); frameCamera(); renderer.render(scene, camera); labelsStep(); requestAnimationFrame(frame);
+}
+requestAnimationFrame(() => { resize(); last = performance.now(); running = true; requestAnimationFrame(frame); });
+</script>
+</body>
+</html>
