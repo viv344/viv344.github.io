@@ -561,14 +561,14 @@ function step(dt, now) {
       if (si >= scr.length) { plan(); return; }
       cur = scr[si++]; t0 = now; pivot = grab(cur); show();
     }
-    const k = Math.min(1, (now - t0) / (cur.turns === 2 ? 0.16 : 0.11));
+    const k = Math.min(1, (now - t0) / (cur.turns === 2 ? 0.34 : 0.24));
     pivot.rotation[cur.a] = ease(k) * cur.angle;
-    if (k >= 1) { bake(pivot); cur = null; wait = 0.015; }
+    if (k >= 1) { bake(pivot); cur = null; wait = 0.04; }
     return;
   }
   if (mode !== 'scroll' || M.on) return;
   // chase the scroll target at a speed that keeps each turn readable
-  const tg = target(), diff = tg - pos, speed = Math.min(7, Math.max(3, Math.abs(diff) * 2));
+  const tg = target(), diff = tg - pos, speed = Math.min(2.4, Math.max(1.4, Math.abs(diff) * 0.8));   // capped low so turns read as deliberate, not twitchy
   pos = Math.abs(diff) < speed * dt ? tg : pos + Math.sign(diff) * speed * dt;
   seek(pos);
   if (done >= flat.length && !celebrated) { celebrated = true; celebrate = now; }
