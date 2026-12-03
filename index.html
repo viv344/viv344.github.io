@@ -6,7 +6,7 @@
 <title>Vivek Aggala</title>
 <meta name="description" content="Vivek Aggala, MEng Engineering Science at Oxford. Low-latency C++, trading research, LiDAR mapping and robust computer vision.">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
-<meta name="theme-color" content="#0b0d12">
+<meta name="theme-color" content="#0e0d0b">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Vivek Aggala">
 <meta property="og:description" content="MEng Engineering Science at Oxford. Low-latency C++, trading research, LiDAR mapping and robust computer vision.">
@@ -19,11 +19,11 @@
 <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
   :root {
-    --bg: #0b0d12;
-    --text: #e6e8eb;
-    --body: #9aa1ab;
-    --dim: #646b75;
-    --line: #1d2129;
+    --bg: #0e0d0b;
+    --text: #ece9e3;
+    --body: #a6a29a;
+    --dim: #6e6a63;
+    --line: #25231f;
     --accent: #7cc4ff;
     --sans: "IBM Plex Sans", system-ui, sans-serif;
     --display: "Clash Display", system-ui, sans-serif;
@@ -122,7 +122,7 @@
     nav { display: none; }
     .socials { margin-top: 20px; }
     main { padding-top: 56px; }
-    .label { display: block; position: sticky; top: 0; z-index: 2; background: rgba(11,13,18,0.85); backdrop-filter: blur(8px); margin: 0 -24px 16px; padding: 18px 24px; font-size: 12px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: var(--text); }
+    .label { display: block; position: sticky; top: 0; z-index: 2; background: rgba(14,13,11,0.85); backdrop-filter: blur(8px); margin: 0 -24px 16px; padding: 18px 24px; font-size: 12px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: var(--text); }
     section { margin-bottom: 80px; }
   }
   @media (max-width: 560px) {
@@ -133,7 +133,7 @@
   /* v5: plain right column */
   .plainmain { font-family: "EB Garamond", Georgia, serif; font-size: 18.5px; line-height: 1.6; }
   .plainmain h2, .plainmain .ln .d { font-family: inherit; font-size: 1em; }
-  .plainmain p { color: #b4b9c1 !important; }
+  .plainmain p { color: #bcb7ad !important; }
   .plainmain { padding-bottom: 30vh; }
   .plainmain section { margin-bottom: 26vh; }
   .plainmain p { color: var(--muted); margin: 0 0 14px; }
@@ -164,12 +164,28 @@
   #plabels span.ask { color: #ff7878; }
   #plabels span.axis { color: #4a515c; transform-origin: left; }
 
+
+  /* a soft light falling on the cube, and a faint print-like grain over the page */
+  /* one light: a shaft from the top left that widens and lands as a pool on the ground under the cube
+     (the pool itself and the shadows inside it are drawn in the 3D scene; angles set in aimBeam) */
+  .beam { position: fixed; inset: 0; pointer-events: none; z-index: 0; filter: blur(10px);
+    -webkit-mask-image: radial-gradient(circle at var(--ax) var(--ay), #000 calc(var(--bd) * 0.8), transparent calc(var(--bd) * 1.04));
+            mask-image: radial-gradient(circle at var(--ax) var(--ay), #000 calc(var(--bd) * 0.8), transparent calc(var(--bd) * 1.04));
+    background: conic-gradient(from calc(var(--ang) - var(--bw)) at var(--ax) var(--ay),
+      transparent 0deg, rgba(255, 236, 205, 0.045) calc(var(--bw) * 0.45), rgba(255, 236, 205, 0.07) var(--bw),
+      rgba(255, 236, 205, 0.045) calc(var(--bw) * 1.55), transparent calc(var(--bw) * 2), transparent 360deg); }
+  .beam { --ax: 10%; --ay: -25%; --ang: 145deg; --bw: 9deg; --bd: 700px; }
+  .wrap { position: relative; z-index: 1; }
+  @media (max-width: 900px) { .beam { display: none; } }
+  body::after { content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 30; opacity: 0.045; mix-blend-mode: screen;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 1.4 -0.2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
 </style>
 </head>
 <body>
 
 <div class="wrap">
   <!-- ===================== LEFT ===================== -->
+  <div class="beam" aria-hidden="true"></div>
   <aside class="side">
     <h1>Hi, I'm Vivek</h1>
     <div class="typed" aria-label="Low-latency C++, trading research, LiDAR mapping and robust computer vision methods. Engineering Science @ Oxford."><span id="typed"></span><span class="caret"></span></div>
@@ -289,13 +305,14 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 const canvas = document.getElementById('cube'), out = document.getElementById('moves'), box = document.querySelector('.cube-box');
 document.body.appendChild(canvas); // fixed to the window, so pieces can fly in from anywhere on the page
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap;
 renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
 const scene = new THREE.Scene();
 scene.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), 0.04).texture;
 const camera = new THREE.PerspectiveCamera(30, 1, 0.1, 100);
 camera.position.set(0, 0, 9.3); camera.lookAt(0, 0, 0);
 scene.add(new THREE.AmbientLight(0xffffff, 0.4));
-const key = new THREE.DirectionalLight(0xffffff, 1.1); key.position.set(4, 6, 5); scene.add(key);
+const key = new THREE.DirectionalLight(0xfff0dc, 1.1); key.position.set(-4, 7, 4); scene.add(key);   // warm, from the top left like the beam
 const rim = new THREE.DirectionalLight(0x7cc4ff, 0.7); rim.position.set(-5, 2, -4); scene.add(rim);
 
 const holder = new THREE.Group(); scene.add(holder);
@@ -309,15 +326,23 @@ function roundedRect(s, r) {
   sh.quadraticCurveTo(-h, h, -h, h - r); sh.lineTo(-h, -h + r); sh.quadraticCurveTo(-h, -h, -h + r, -h);
   return new THREE.ShapeGeometry(sh, 8);
 }
-// shadow
-{
-  const c = document.createElement('canvas'); c.width = c.height = 128;
-  const g = c.getContext('2d'), gr = g.createRadialGradient(64, 64, 0, 64, 64, 64);
-  gr.addColorStop(0, 'rgba(0,0,0,0.6)'); gr.addColorStop(0.55, 'rgba(0,0,0,0.2)'); gr.addColorStop(1, 'rgba(0,0,0,0)');
-  g.fillStyle = gr; g.fillRect(0, 0, 128, 128);
-  const sh = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(c), transparent: true, depthWrite: false }));
-  sh.rotation.x = -Math.PI / 2; sh.position.y = -2.3; sh.scale.setScalar(5.5); scene.add(sh);
+// a soft light from the back left that casts the cube's shadow forward onto an invisible floor
+// (ShadowMaterial draws only the shadow itself). The floor rides with the cube's holder.
+const sun = new THREE.DirectionalLight(0xffe6c4, 0.35); sun.position.set(-2.6, 12, -2.2); scene.add(sun);
+sun.castShadow = true; sun.shadow.mapSize.set(1024, 1024); sun.shadow.radius = 9; sun.shadow.blurSamples = 20; sun.shadow.bias = -0.0008;
+Object.assign(sun.shadow.camera, { left: -5, right: 5, top: 5, bottom: -5, near: 1, far: 25 }); sun.shadow.camera.updateProjectionMatrix();
+const shadowFloor = new THREE.Mesh(new THREE.PlaneGeometry(12, 12), new THREE.ShadowMaterial({ color: 0x000000, opacity: 0.42 }));
+shadowFloor.rotation.x = -Math.PI / 2; shadowFloor.position.y = -2.0; shadowFloor.receiveShadow = true;
+{ // the pool where the beam lands: a warm additive glow on the ground, drawn before the shadows so they darken it
+  const c = document.createElement('canvas'); c.width = c.height = 256;
+  const g = c.getContext('2d'), gr = g.createRadialGradient(128, 128, 0, 128, 128, 128);
+  gr.addColorStop(0, 'rgba(255,232,200,1)'); gr.addColorStop(0.35, 'rgba(255,232,200,0.55)'); gr.addColorStop(0.7, 'rgba(255,232,200,0.15)'); gr.addColorStop(1, 'rgba(255,232,200,0)');
+  g.fillStyle = gr; g.fillRect(0, 0, 256, 256);
+  const pool = new THREE.Mesh(new THREE.PlaneGeometry(8, 8), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(c), transparent: true, opacity: 0.16, blending: THREE.AdditiveBlending, depthWrite: false }));
+  pool.rotation.x = -Math.PI / 2; pool.position.set(0.5, -2.02, 0.4); pool.renderOrder = -2; scene.add(pool);
+  shadowFloor.renderOrder = -1;
 }
+scene.add(shadowFloor);   // fixed in the world, so it does not tilt with each shape's view
 
 // standard scheme: R red, L orange, U white, D yellow, F green, B blue
 const cols = [0xb71234, 0xff5800, 0xffffff, 0xffd500, 0x009b48, 0x0046ad];
@@ -329,10 +354,10 @@ const faceDir = [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0,
 const cubies = [];
 for (let x = -1; x <= 1; x++) for (let y = -1; y <= 1; y++) for (let z = -1; z <= 1; z++) {
   const c = new THREE.Group(); c.position.set(x, y, z); root.add(c); cubies.push(c);
-  c.add(new THREE.Mesh(bodyGeo, plastic));
+  { const b = new THREE.Mesh(bodyGeo, plastic); b.castShadow = true; c.add(b); }
   faceDir.forEach((d, i) => {
     if (d[0] * x + d[1] * y + d[2] * z !== 1) return;
-    const s = new THREE.Mesh(sGeo, stick[i]); s.rotation.set(...faceRot[i]); s.position.set(d[0] * 0.492, d[1] * 0.492, d[2] * 0.492); c.add(s);
+    const s = new THREE.Mesh(sGeo, stick[i]); s.rotation.set(...faceRot[i]); s.position.set(d[0] * 0.492, d[1] * 0.492, d[2] * 0.492); s.castShadow = true; c.add(s);
   });
 }
 
@@ -562,6 +587,11 @@ pGeo.setAttribute('position', new THREE.BufferAttribute(pPos, 3));
 pGeo.setAttribute('color', new THREE.BufferAttribute(pCol, 3));
 const pMat = new THREE.PointsMaterial({ size: 3, sizeAttenuation: false, vertexColors: true, map: dotTex, transparent: true, depthWrite: false });
 const points = new THREE.Points(pGeo, pMat); points.visible = false; points.frustumCulled = false; root.add(points);
+// let the point clouds cast a shadow too: the default depth material draws each point as a single
+// shadow-map texel, so give it a size, otherwise the shadow is invisible specks
+points.castShadow = true;
+points.customDepthMaterial = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking });
+points.customDepthMaterial.onBeforeCompile = sh => { sh.vertexShader = sh.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\n  gl_PointSize = 5.0;'); };
 const M = { on: false, key: null, from: new Float32Array(NP * 3), to: new Float32Array(NP * 3), fc: new Float32Array(NP * 3), tc: new Float32Array(NP * 3),
   lift: new Float32Array(NP * 3), delay: new Float32Array(NP), t: 1, back: false, caption: '', view: [0.55, -Math.PI / 4], blend: 0 };
 for (let i = 0; i < NP; i++) { M.delay[i] = Math.random() * 0.35; const v = new THREE.Vector3().randomDirection().multiplyScalar(0.4 + Math.random() * 0.9); M.lift.set([v.x, v.y, v.z], 3 * i); }
@@ -762,7 +792,14 @@ box.addEventListener('pointerenter', () => { overBox = true; if (hoverKey) clear
 box.addEventListener('pointerleave', () => { overBox = false; if (hoverKey) release(500); });
 addEventListener('pointerup', () => { if (hoverKey && !overBox) release(500); });
 
-function resize() { renderer.setSize(innerWidth, innerHeight, false); }
+function resize() { renderer.setSize(innerWidth, innerHeight, false); aimBeam(); }
+function aimBeam() {   // a lamp above and to the left; the beam ends in the light pool under the cube
+  const r = box.getBoundingClientRect(), cx = r.left + r.width * 0.55, cy = r.top + r.height * 0.84, ax = cx - 0.75 * r.width - 260, ay = -260;
+  const d = Math.hypot(cx - ax, cy - ay), ang = 180 - Math.atan2(cx - ax, cy - ay) * 180 / Math.PI, bw = Math.atan(0.6 * r.width / d) * 180 / Math.PI;
+  const st = document.querySelector('.beam').style;
+  st.setProperty('--ax', ax + 'px'); st.setProperty('--ay', ay + 'px'); st.setProperty('--ang', ang + 'deg'); st.setProperty('--bw', bw + 'deg'); st.setProperty('--bd', d + 'px');
+}
+setTimeout(aimBeam, 0);
 addEventListener('resize', resize);
 const TAN = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
 function frameCamera() {
